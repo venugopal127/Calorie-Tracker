@@ -1,0 +1,29 @@
+{
+  "name": "calorie-tracker-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Calorie Tracker Application",
+  "main": "src/server.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "dependencies": {
+    "@google/genai": "1.42.0",
+    "@google/generative-ai": "0.15.0",
+    "axios": "1.13.5",
+    "bcryptjs": "2.4.3",
+    "cors": "2.8.6",
+    "dotenv": "16.6.1",
+    "express": "4.22.1",
+    "jsonwebtoken": "9.0.3",
+    "multer": "1.4.5-lts.2",
+    "mysql2": "3.17.4",
+    "pdf-parse": "1.1.4",
+    "sequelize": "6.37.7",
+    "sharp": "0.34.5"
+  },
+  "devDependencies": {
+    "nodemon": "3.1.13"
+  }
+}
