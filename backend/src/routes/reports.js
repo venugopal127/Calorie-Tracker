@@ -36,16 +36,16 @@ router.get("/advanced", async (req, res) => {
     }
 
     const totalsRaw = await FoodEntry.findAll({
-      attributes: [
-        [Sequelize.fn("SUM", Sequelize.fn("IFNULL", Sequelize.col("calories"), 0)), "calories"],
-        [Sequelize.fn("SUM", Sequelize.fn("IFNULL", Sequelize.col("protein"), 0)), "protein"],
-        [Sequelize.fn("SUM", Sequelize.fn("IFNULL", Sequelize.col("carbs"), 0)), "carbs"],
-        [Sequelize.fn("SUM", Sequelize.fn("IFNULL", Sequelize.col("fat"), 0)), "fat"]
-      ],
-      include: [{ model: Meal, attributes: [], where: mealWhere }],
-      where: { user_id: req.user.id },
-      raw: true
-    });
+  attributes: [
+    [Sequelize.fn("SUM", Sequelize.fn("COALESCE", Sequelize.col("calories"), 0)), "calories"],
+    [Sequelize.fn("SUM", Sequelize.fn("COALESCE", Sequelize.col("protein"), 0)), "protein"],
+    [Sequelize.fn("SUM", Sequelize.fn("COALESCE", Sequelize.col("carbs"), 0)), "carbs"],
+    [Sequelize.fn("SUM", Sequelize.fn("COALESCE", Sequelize.col("fat"), 0)), "fat"]
+  ],
+  include: [{ model: Meal, attributes: [], where: mealWhere }],
+  where: { user_id: req.user.id },
+  raw: true
+});
 
     const totals = {
       calories: Number(totalsRaw[0]?.calories || 0),
@@ -84,7 +84,7 @@ router.get("/advanced", async (req, res) => {
     const trendRaw = await FoodEntry.findAll({
       attributes: [
         [Sequelize.col("Meal.date"), "date"],
-        [Sequelize.fn("SUM", Sequelize.fn("IFNULL", Sequelize.col("calories"), 0)), "calories"]
+        [Sequelize.fn("SUM", Sequelize.fn("COALESCE", Sequelize.col("calories"), 0)), "calories"]
       ],
       include: [{ model: Meal, attributes: [], where: trendMealWhere }],
       where: { user_id: req.user.id },
