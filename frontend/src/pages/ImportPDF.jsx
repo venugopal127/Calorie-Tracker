@@ -28,6 +28,44 @@ export default function ImportPDF() {
     }
   };
 
+  // Helper function to render the extracted data in a nice format
+  const renderResult = () => {
+    if (!result) return null;
+
+    return (
+      <div style={resultBox}>
+        <h4>📊 Extracted Meal Data</h4>
+        <div style={resultContainer}>
+          {result.food_entries && result.food_entries.length > 0 ? (
+            result.food_entries.map((food, index) => (
+              <div key={index} style={foodEntryContainer}>
+                <h5>{food.food_name}</h5>
+                <p><strong>Calories:</strong> {food.calories} kcal</p>
+                <p><strong>Protein:</strong> {food.protein} g</p>
+                <p><strong>Carbs:</strong> {food.carbs} g</p>
+                <p><strong>Fat:</strong> {food.fat} g</p>
+                <p><strong>Quantity:</strong> {food.quantity}</p>
+                {food.micros && (
+                  <div>
+                    <h6>Micronutrients:</h6>
+                    <ul style={{ paddingLeft: 20 }}>
+                      {Object.entries(food.micros).map(([key, value], idx) => (
+                        <li key={idx}><strong>{key}:</strong> {value}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <hr style={{ margin: "10px 0" }} />
+              </div>
+            ))
+          ) : (
+            <p>No meal data detected.</p>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div style={outerContainer}>
       <div style={card}>
@@ -59,21 +97,13 @@ export default function ImportPDF() {
           {loading ? "Uploading..." : "Upload Image"}
         </button>
 
-        {result && (
-          <div style={resultBox}>
-            <h4>📊 Extracted Data</h4>
-            <pre style={resultText}>
-              {JSON.stringify(result, null, 2)}
-            </pre>
-          </div>
-        )}
+        {renderResult()}
       </div>
     </div>
   );
 }
 
 /* ===== Styles ===== */
-
 const outerContainer = {
   minHeight: "100vh",
   display: "flex",
@@ -135,8 +165,22 @@ const resultBox = {
   padding: "15px",
   borderRadius: "12px",
   textAlign: "left",
-  maxHeight: "200px",
-  overflowY: "auto"
+  maxHeight: "400px",
+  overflowY: "auto",
+  marginTop: "20px"
+};
+
+const resultContainer = {
+  display: "flex",
+  flexDirection: "column",
+  gap: "10px"
+};
+
+const foodEntryContainer = {
+  padding: "10px",
+  backgroundColor: "#e3f2fd",
+  borderRadius: "8px",
+  boxShadow: "0 2px 6px rgba(0,0,0,0.1)"
 };
 
 const resultText = {

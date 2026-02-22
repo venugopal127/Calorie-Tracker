@@ -65,7 +65,10 @@ const meal = await Meal.create({
 
     console.log("=== IMPORT SUCCESS ===");
 
-    res.json({ meal, created });
+    res.json({
+  meal,
+  food_entries: created
+});
 
   } catch (err) {
     console.error("=== IMPORT ERROR FULL ===");
