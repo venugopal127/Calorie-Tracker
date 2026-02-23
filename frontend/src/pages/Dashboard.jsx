@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from "react";
 import api from "../api/api";
 
+import { pageContainerTop, card, smallCard } from "../styles/layout";
+import { primaryButton, input } from "../styles/forms";
+import { title } from "../styles/components";
+
 export default function Dashboard() {
   const [user, setUser] = useState({ name: "", email: "" });
   const [goal, setGoal] = useState({
@@ -59,13 +63,22 @@ export default function Dashboard() {
     loadDashboard();
   }, []);
 
-  if (loading) return <p>Loading dashboard...</p>;
+  if (loading) {
+    return (
+      <div style={pageContainerTop}>
+        <p>Loading dashboard...</p>
+      </div>
+    );
+  }
 
   const updateWeight = async () => {
     if (!newWeight) return alert("Enter a valid weight");
 
     try {
-      const { data } = await api.post("/dashboard/weight/update", { weight: Number(newWeight) });
+      const { data } = await api.post("/dashboard/weight/update", {
+        weight: Number(newWeight),
+      });
+
       setWeight(prev => ({ ...prev, current: data.weight }));
       alert("Weight updated successfully!");
     } catch (err) {
@@ -74,128 +87,129 @@ export default function Dashboard() {
     }
   };
 
-  const nutrientPercent = (amount, target) => (target ? Math.min((amount / target) * 100, 100) : 0);
+  const nutrientPercent = (amount, target) =>
+    target ? Math.min((amount / target) * 100, 100) : 0;
 
-  const getBarStyle = (nutrient, amount, target) => {
+  const getBarStyle = (color, percent, over) => ({
+    width: `${percent}%`,
+    backgroundColor: over ? "#d9534f" : color,
+    height: "100%",
+    transition: "width 0.5s",
+  });
+
+  const ProgressBar = ({ label, amount, target, unit, color }) => {
     const percent = nutrientPercent(amount, target);
     const over = amount > target;
-    const baseColors = { protein: "orange", carb: "green", fat: "red", calories: "deepskyblue" };
-    return {
-      width: `${percent}%`,
-      backgroundColor: over ? "#d9534f" : baseColors[nutrient],
-      height: "100%",
-      transition: "width 0.5s",
-      position: "relative",
-    };
-  };
-
-  const NutrientProgress = ({ name, consumedAmount, targetAmount }) => {
-    const lowerName = name.toLowerCase();
-    const percent = nutrientPercent(consumedAmount, targetAmount);
-    const over = consumedAmount > targetAmount;
-    const remaining = Math.max(targetAmount - consumedAmount, 0);
+    const remaining = Math.max(target - amount, 0);
 
     return (
       <div style={{ marginBottom: 20 }}>
         <p>
-          <strong>{name}</strong>:{" "}
-          <span style={{ color: over ? "#d9534f" : "inherit", fontWeight: "bold" }}>{consumedAmount}g</span>{" "}
-          / {targetAmount}g{" "}
-          <span style={{ float: "right", fontWeight: "bold" }}>Remaining: {remaining}g</span>
+          <strong>{label}:</strong>{" "}
+          <span style={{ fontWeight: "bold", color: over ? "#d9534f" : "inherit" }}>
+            {amount} {unit}
+          </span>{" "}
+          / {target} {unit}
+          <span style={{ float: "right", fontWeight: "bold" }}>
+            Remaining: {remaining} {unit}
+          </span>
         </p>
-        <div style={{ background: "#eee", borderRadius: 10, overflow: "hidden", height: 20, position: "relative" }}>
-          <div style={getBarStyle(lowerName, consumedAmount, targetAmount)} />
-          <div
-            style={{
-              position: "absolute",
-              left: `${percent}%`,
-              top: 0,
-              bottom: 0,
-              width: 2,
-              backgroundColor: "#555",
-              opacity: 0.7,
-              pointerEvents: "none",
-              transform: "translateX(-1px)",
-            }}
-            title={`Target: ${targetAmount}g`}
-          />
+
+        <div
+          style={{
+            background: "#eee",
+            borderRadius: 10,
+            overflow: "hidden",
+            height: 22,
+          }}
+        >
+          <div style={getBarStyle(color, percent, over)} />
         </div>
-        {over && <p style={{ color: "#d9534f", marginTop: 4, fontWeight: "bold" }}>⚠️ You've exceeded your {name.toLowerCase()} target!</p>}
+
+        {over && (
+          <p style={{ color: "#d9534f", marginTop: 6, fontWeight: "bold" }}>
+            ⚠️ You've exceeded your {label.toLowerCase()} target!
+          </p>
+        )}
       </div>
     );
   };
 
   return (
-    <div style={{ maxWidth: 700, margin: "auto", fontFamily: "Arial, sans-serif", padding: 20,background: "linear-gradient(135deg, #e3f2fd, #fce4ec)" }}>
-      
-      {/* Profile Container */}
-      <div style={{ background: "#d0e4fc", padding: 20, borderRadius: 12, marginBottom: 30, boxShadow: "0 4px 10px rgba(0,0,0,0.05)" }}>
-        <h3>👤 Profile</h3>
-        <p><strong>Name:</strong> {user.name}</p>
-        <p><strong>Email:</strong> {user.email}</p>
-      </div>
+    <div style={pageContainerTop}>
+      <div style={{ maxWidth: 800, margin: "auto" }}>
 
-      <h2>Today's Dashboard</h2>
-      <p><strong>Date:</strong> {today}</p>
+        {/* Profile */}
+        <div style={{ ...smallCard, background: "#d0e4fc" }}>
+          <h3>👤 Profile</h3>
+          <p><strong>Name:</strong> {user.name}</p>
+          <p><strong>Email:</strong> {user.email}</p>
+        </div>
 
-      {/* Calories */}
-      <div style={{ marginBottom: 30 }}>
-        <p>
-          <strong>Calories:</strong>{" "}
-          <span style={{ fontWeight: "bold" }}>
-            {consumed.calories} kcal / {goal.daily_calorie_target} kcal{" "}
-            <span style={{ float: "right", fontWeight: "bold" }}>
-              Remaining: {Math.max(goal.daily_calorie_target - consumed.calories, 0)} kcal
-            </span>
-          </span>
-        </p>
-        <div style={{ background: "#eee", borderRadius: 10, overflow: "hidden", height: 25, position: "relative" }}>
-          <div style={getBarStyle("calories", consumed.calories, goal.daily_calorie_target)} />
-          <div
-            style={{
-              position: "absolute",
-              left: `${nutrientPercent(consumed.calories, goal.daily_calorie_target)}%`,
-              top: 0,
-              bottom: 0,
-              width: 2,
-              backgroundColor: "#555",
-              opacity: 0.7,
-              pointerEvents: "none",
-              transform: "translateX(-1px)",
-            }}
-            title={`Target: ${goal.daily_calorie_target} kcal`}
+        {/* Main Dashboard */}
+        <div style={{ ...card, marginTop: 30 }}>
+          <h2 style={title}>Today's Dashboard</h2>
+          <p><strong>Date:</strong> {today}</p>
+
+          <ProgressBar
+            label="Calories"
+            amount={consumed.calories}
+            target={goal.daily_calorie_target}
+            unit="kcal"
+            color="deepskyblue"
+          />
+
+          <h3>Macronutrients</h3>
+
+          <ProgressBar
+            label="Protein"
+            amount={consumed.protein}
+            target={goal.protein_target}
+            unit="g"
+            color="orange"
+          />
+
+          <ProgressBar
+            label="Carbs"
+            amount={consumed.carbs}
+            target={goal.carb_target}
+            unit="g"
+            color="green"
+          />
+
+          <ProgressBar
+            label="Fat"
+            amount={consumed.fat}
+            target={goal.fat_target}
+            unit="g"
+            color="red"
           />
         </div>
-        {consumed.calories > goal.daily_calorie_target && (
-          <p style={{ color: "#d9534f", marginTop: 6, fontWeight: "bold" }}>⚠️ You've exceeded your calorie target!</p>
-        )}
-      </div>
 
-      {/* Macronutrients */}
-      <div>
-        <p><strong>Macronutrients:</strong></p>
-        <NutrientProgress name="Protein" consumedAmount={consumed.protein} targetAmount={goal.protein_target} />
-        <NutrientProgress name="Carb" consumedAmount={consumed.carbs} targetAmount={goal.carb_target} />
-        <NutrientProgress name="Fat" consumedAmount={consumed.fat} targetAmount={goal.fat_target} />
-      </div>
+        {/* Weight Section */}
+        <div style={{ ...smallCard, marginTop: 30 }}>
+          <h3>⚖️ Weight</h3>
 
-      {/* Weight */}
-      <div style={{ marginTop: 30, background: "#f0f4f8", padding: 15, borderRadius: 12 }}>
-        <h3>⚖️ Weight</h3>
-        <p>
-          Current Weight: <strong>{weight.current} {weight.unit}</strong><br/>
-          Goal Weight: <strong>{goal.weight_goal} {weight.unit}</strong>
-        </p>
-        
-        <p>Enter and update current weight</p>
-        <input
-          type="number"
-          value={newWeight}
-          onChange={(e) => setNewWeight(e.target.value)}
-          placeholder={`Enter current weight (${weight.unit})`}
-          style={{ padding: 8, width: 200, marginRight: 10 }}
-        />
-        <button onClick={updateWeight} style={{ padding: "8px 15px" }}>Update</button>
+          <p>
+            Current Weight: <strong>{weight.current} {weight.unit}</strong><br />
+            Goal Weight: <strong>{goal.weight_goal} {weight.unit}</strong>
+          </p>
+
+          <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
+            <input
+              type="number"
+              value={newWeight}
+              onChange={(e) => setNewWeight(e.target.value)}
+              placeholder={`Enter weight (${weight.unit})`}
+              style={{ ...input, maxWidth: 200 }}
+            />
+
+            <button onClick={updateWeight} style={primaryButton}>
+              Update
+            </button>
+          </div>
+        </div>
+
       </div>
     </div>
   );

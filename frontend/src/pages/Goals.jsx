@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from "react";
 import api from "../api/api";
 
+import { pageContainer, card, smallCard } from "../styles/layout";
+import { input, gradientButton } from "../styles/forms";
+import { title } from "../styles/components";
+
 export default function Goals() {
   const [goal, setGoal] = useState({
     daily_calorie_target: "",
@@ -33,6 +37,7 @@ export default function Goals() {
 
     try {
       setLoading(true);
+
       const { data } = await api.post("/goals", {
         daily_calorie_target: Number(goal.daily_calorie_target),
         protein_target: Number(goal.protein_target) || 0,
@@ -42,6 +47,7 @@ export default function Goals() {
       });
 
       setCurrentGoal(data);
+
       setGoal({
         daily_calorie_target: "",
         protein_target: "",
@@ -60,36 +66,37 @@ export default function Goals() {
   };
 
   return (
-    <div style={container}>
-      <div style={card}>
-        <h2 style={titleStyle}>
+    <div style={pageContainer}>
+      <div style={{ ...card, width: 500 }}>
+
+        <h2 style={title}>
           🎯 Set Your Daily Nutrition & Weight Goals
         </h2>
 
+        {/* Current Goals */}
         {currentGoal && (
-          <div style={currentGoalCard}>
+          <div style={smallCard}>
             <h4 style={{ marginBottom: 10 }}>Current Goals</h4>
-            <div style={goalGrid}>
-              <div style={goalItem}>
-                🔥 {currentGoal.daily_calorie_target || 0} kcal
-              </div>
-              <div style={goalItem}>
-                💪 {currentGoal.protein_target || 0} g Protein
-              </div>
-              <div style={goalItem}>
-                🍞 {currentGoal.carb_target || 0} g Carbs
-              </div>
-              <div style={goalItem}>
-                🥑 {currentGoal.fat_target || 0} g Fat
-              </div>
-              <div style={goalItem}>
-                ⚖️ {currentGoal.weight_goal || 0} kg
-              </div>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr",
+                gap: 10
+              }}
+            >
+              <GoalItem label="🔥 Calories" value={`${currentGoal.daily_calorie_target || 0} kcal`} />
+              <GoalItem label="💪 Protein" value={`${currentGoal.protein_target || 0} g`} />
+              <GoalItem label="🍞 Carbs" value={`${currentGoal.carb_target || 0} g`} />
+              <GoalItem label="🥑 Fat" value={`${currentGoal.fat_target || 0} g`} />
+              <GoalItem label="⚖️ Weight" value={`${currentGoal.weight_goal || 0} kg`} />
             </div>
           </div>
         )}
 
-        <div style={formContainer}>
+        {/* Form */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+
           <input
             type="number"
             placeholder="Calorie goal (kcal)"
@@ -140,90 +147,34 @@ export default function Goals() {
             style={input}
           />
 
-          <button onClick={saveGoal} disabled={loading} style={button}>
+          <button
+            onClick={saveGoal}
+            disabled={loading}
+            style={gradientButton}
+          >
             {loading ? "Saving..." : "Save Goals"}
           </button>
+
         </div>
       </div>
     </div>
   );
 }
 
-/* ===== Modern Goals UI ===== */
-
-const container = {
-  minHeight: "100vh",
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-  background: "linear-gradient(135deg, #e3f2fd, #fce4ec)",
-  padding: "30px"
-};
-
-const card = {
-  width: "500px",
-  background: "rgba(255, 255, 255, 0.95)",
-  padding: "30px",
-  borderRadius: "18px",
-  boxShadow: "0 15px 40px rgba(0,0,0,0.15)",
-  backdropFilter: "blur(8px)",
-  display: "flex",
-  flexDirection: "column",
-  gap: "20px"
-};
-
-const titleStyle = {
-  textAlign: "center",
-  fontSize: "22px",
-  fontWeight: "700",
-  color: "#0d253c"
-};
-
-const currentGoalCard = {
-  background: "#f8f9fa",
-  padding: "15px",
-  borderRadius: "12px",
-  boxShadow: "0 5px 15px rgba(0,0,0,0.05)"
-};
-
-const goalGrid = {
-  display: "grid",
-  gridTemplateColumns: "1fr 1fr",
-  gap: "10px"
-};
-
-const goalItem = {
-  background: "white",
-  padding: "8px 10px",
-  borderRadius: "8px",
-  fontSize: "14px",
-  fontWeight: "500",
-  boxShadow: "0 2px 8px rgba(0,0,0,0.05)"
-};
-
-const formContainer = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "12px"
-};
-
-const input = {
-  padding: "12px 14px",
-  borderRadius: "10px",
-  border: "1px solid #ddd",
-  fontSize: "14px",
-  outline: "none"
-};
-
-const button = {
-  marginTop: "10px",
-  padding: "14px",
-  borderRadius: "12px",
-  border: "none",
-  background: "linear-gradient(90deg, #0d253c, #1976d2)",
-  color: "white",
-  fontWeight: "bold",
-  fontSize: "15px",
-  cursor: "pointer",
-  boxShadow: "0 5px 20px rgba(0,0,0,0.2)"
-};
+/* Small reusable goal display item */
+function GoalItem({ label, value }) {
+  return (
+    <div
+      style={{
+        background: "white",
+        padding: "8px 10px",
+        borderRadius: 8,
+        fontSize: 14,
+        fontWeight: 500,
+        boxShadow: "0 2px 8px rgba(0,0,0,0.05)"
+      }}
+    >
+      {label}: {value}
+    </div>
+  );
+}
