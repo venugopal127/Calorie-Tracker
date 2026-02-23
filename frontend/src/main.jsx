@@ -10,7 +10,7 @@ import AddMeal from './pages/AddMeal';
 import Reports from './pages/Reports';
 import ChatPage from './pages/Chat';
 import ImportPDF from './pages/ImportPDF';
-
+import DailyMeals from './pages/DailyMeals';
 /* 🔐 Protected Route */
 function PrivateRoute({ children }) {
   const token = localStorage.getItem("token");
@@ -35,7 +35,7 @@ createRoot(document.getElementById('root')).render(
               <Dashboard />
             </PrivateRoute>
           } />
-
+          
           <Route path="goals" element={
             <PrivateRoute>
               <Goals />
@@ -47,7 +47,11 @@ createRoot(document.getElementById('root')).render(
               <AddMeal />
             </PrivateRoute>
           } />
-
+          <Route path="daily-meals" element={
+            <PrivateRoute>
+              <DailyMeals />
+            </PrivateRoute>
+          } />
           <Route path="reports" element={
             <PrivateRoute>
               <Reports />
@@ -71,4 +75,4 @@ createRoot(document.getElementById('root')).render(
       </Routes>
     </BrowserRouter>
   </React.StrictMode>
-);
+)

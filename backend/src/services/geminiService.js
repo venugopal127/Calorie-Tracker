@@ -79,10 +79,14 @@ function isSuggestionComplete(text) {
 // 1️⃣ INTENT PARSER
 // ============================
 async function parseMealFromText(text) {
-  const prompt = `
+const prompt = `
 You are an AI assistant inside a calorie tracking app.
 
-Classify user message and return JSON ONLY:
+Classify the user message and return JSON ONLY.
+
+For any food items mentioned, ESTIMATE typical calories, protein, carbs, and fat based on the quantity provided. Use realistic nutrition values.
+
+Return JSON in this exact format:
 
 {
   "intent": "log_meal | get_today_summary | check_goal | goal_suggestion | nutrition_question",
@@ -124,7 +128,7 @@ Message:
 // ============================
 // 2️⃣ GOAL SUGGESTION GENERATOR
 // ============================
-async function generateGoalSuggestion({ goal, consumed, remaining, userMessage, mealType }) {
+async function generateGoalSuggestion({ user, goal, consumed, remaining, userMessage, mealType }) {
   const mealCaloriesBudget = Math.min(remaining, Math.floor(goal / 3));
 
   const prompt = `

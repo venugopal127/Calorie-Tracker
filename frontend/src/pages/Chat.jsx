@@ -25,6 +25,7 @@ export default function Chat() {
 
     try {
       const { data } = await api.post("/chat", { message });
+      let formattedReply = data.reply.replace(/(option\s*\d*)/gi, "\n$1");
       setChat(prev => [...prev, { sender: "bot", text: data.reply }]);
     } catch {
       setChat(prev => [...prev, { sender: "bot", text: "⚠️ Something went wrong." }]);
@@ -112,6 +113,7 @@ const outerContainer = {
 
 const containerStyle = {
   maxWidth: 800,
+  width: "95%",
   margin: "40px auto",
   display: "flex",
   flexDirection: "column",
@@ -128,7 +130,8 @@ const chatBoxStyle = {
   border: "1px solid #ddd",
   borderRadius: 12,
   padding: 16,
-  height: 400,
+  height: 500,
+  width: "100%",
   overflowY: "auto",
   display: "flex",
   flexDirection: "column",

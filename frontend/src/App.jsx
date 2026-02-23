@@ -24,10 +24,11 @@ export default function App() {
           <Link style={linkStyle} to="/dashboard">Dashboard</Link>
           <Link style={linkStyle} to="/goals">Goals</Link>
           <Link style={linkStyle} to="/add-meal">Add Meal</Link>
+          <Link style={linkStyle} to="/daily-meals">Daily Meals</Link>
           <Link style={linkStyle} to="/reports">Reports</Link>
           <Link style={linkStyle} to="/chat">Chat</Link>
           <Link style={linkStyle} to="/import-pdf">Upload Picture</Link>
-
+        
           <button onClick={handleLogout} style={logoutStyle}>
             Logout
           </button>
