@@ -20,7 +20,7 @@ app.use(express.urlencoded({ extended: true })); // ✅ optional, parses form da
 
 /* ✅ CORS MUST COME FIRST */
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin: "https://calorie-tracker-6qbf.vercel.app",
   credentials: true
 }));
 app.use("/api/dashboard", dashboardRoutes);
