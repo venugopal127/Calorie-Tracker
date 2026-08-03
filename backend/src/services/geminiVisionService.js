@@ -2,12 +2,20 @@ const axios = require("axios");
 const fs = require("fs");
 
 async function parseMealFromImage(imagePath, mimeType) {
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is missing");
+  }
+
   const imageBase64 = fs.readFileSync(imagePath, "base64");
-console.log(
-  "API Key Prefix:",
-  process.env.GEMINI_API_KEY?.substring(0, 20)
-);
-  const prompt = `
+
+  const body = {
+    contents: [
+      {
+        parts: [
+          {
+            text: `
 Extract structured meal data from this image.
 
 Return JSON ONLY in this format:
@@ -26,19 +34,11 @@ Return JSON ONLY in this format:
     }
   ]
 }
-`;
-
-  // ✅ Define the request body
-  const body = {
-    contents: [
-      {
-        parts: [
-          {
-            text: prompt
+`
           },
           {
             inlineData: {
-              mimeType: mimeType,
+              mimeType,
               data: imageBase64
             }
           }
@@ -47,22 +47,30 @@ Return JSON ONLY in this format:
     ]
   };
 
-  try {
-    console.log("MimeType:", mimeType);
-console.log("Image Base64 Length:", imageBase64.length);
-console.log("API Key Exists:", !!process.env.GEMINI_API_KEY);
-    const response = await axios.post(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
-      body,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          "X-goog-api-key": process.env.GEMINI_API_KEY
-        }
-      }
-    );
+  console.log("========== GEMINI REQUEST ==========");
+  console.log("Key Prefix:", apiKey.substring(0, 15));
+  console.log("MimeType:", mimeType);
+  console.log("Image Size:", imageBase64.length);
 
-    const raw = response.data.candidates[0].content.parts[0].text;
+  try {
+    const response = await axios({
+      method: "post",
+      url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${apiKey}`,
+      headers: {
+        "Content-Type": "application/json"
+      },
+      data: body
+    });
+
+    console.log("Gemini Success");
+
+    const raw =
+      response.data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+    if (!raw) {
+      console.log(JSON.stringify(response.data, null, 2));
+      throw new Error("Gemini returned empty response");
+    }
 
     const cleaned = raw
       .replace(/```json/g, "")
@@ -72,16 +80,16 @@ console.log("API Key Exists:", !!process.env.GEMINI_API_KEY);
     return JSON.parse(cleaned);
 
   } catch (err) {
-  console.error("========== GEMINI ERROR ==========");
-  console.error("Status:", err.response?.status);
-  console.error("Headers:", err.response?.headers);
-  console.error(
-    "Response:",
-    JSON.stringify(err.response?.data, null, 2)
-  );
-  console.error("Message:", err.message);
-  throw err;
-}
+    console.error("========== GEMINI ERROR ==========");
+    console.error("Status:", err.response?.status);
+    console.error(
+      "Response:",
+      JSON.stringify(err.response?.data, null, 2)
+    );
+    throw err;
+  }
 }
 
-module.exports = { parseMealFromImage };
+module.exports = {
+  parseMealFromImage
+};
