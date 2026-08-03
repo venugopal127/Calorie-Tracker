@@ -3,7 +3,10 @@ const fs = require("fs");
 
 async function parseMealFromImage(imagePath, mimeType) {
   const imageBase64 = fs.readFileSync(imagePath, "base64");
-
+console.log(
+  "API Key Prefix:",
+  process.env.GEMINI_API_KEY?.substring(0, 20)
+);
   const prompt = `
 Extract structured meal data from this image.
 
