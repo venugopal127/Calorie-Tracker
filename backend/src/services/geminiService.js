@@ -5,21 +5,39 @@ const axios = require("axios");
 // Gemini API
 // ============================
 const apiKey = process.env.GEMINI_API_KEY;
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+const GEMINI_URL =
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent";
 
 // ============================
 // Helper: Safe API Call with Retry
 // ============================
 async function callGeminiWithRetry(data, retries = 2) {
   try {
-    const response = await axios.post(GEMINI_URL, data);
+    const response = await axios.post(
+      GEMINI_URL,
+      data,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          "X-goog-api-key": process.env.GEMINI_API_KEY
+        }
+      }
+    );
+
     return response;
+
   } catch (err) {
+    console.error("Gemini Error:",
+      err.response?.status,
+      JSON.stringify(err.response?.data, null, 2)
+    );
+
     if (err.response?.status === 429 && retries > 0) {
       console.warn("Rate limited. Retrying in 2s...");
       await new Promise((res) => setTimeout(res, 2000));
       return callGeminiWithRetry(data, retries - 1);
     }
+
     throw err;
   }
 }
