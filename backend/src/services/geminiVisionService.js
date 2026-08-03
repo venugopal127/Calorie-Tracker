@@ -29,14 +29,32 @@ Return JSON ONLY in this format:
 }
 `;
 
-  const response = await axios.post(
+  const body = {
+  contents: [
+    {
+      parts: [
+        {
+          text: prompt
+        },
+        {
+          inlineData: {
+            mimeType: mimeType,
+            data: imageBase64
+          }
+        }
+      ]
+    }
+  ]
+};
+
+const response = await axios.post(
   "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
   body,
   {
     headers: {
       "Content-Type": "application/json",
-      "X-goog-api-key": process.env.GEMINI_API_KEY,
-    },
+      "X-goog-api-key": process.env.GEMINI_API_KEY
+    }
   }
 );
   const raw = response.data.candidates[0].content.parts[0].text;
