@@ -66,13 +66,16 @@ Return JSON ONLY in this format:
     return JSON.parse(cleaned);
 
   } catch (err) {
-    console.error("Gemini Status:", err.response?.status);
-    console.error(
-      "Gemini Response:",
-      JSON.stringify(err.response?.data, null, 2)
-    );
-    throw err;
-  }
+  console.error("========== GEMINI ERROR ==========");
+  console.error("Status:", err.response?.status);
+  console.error("Headers:", err.response?.headers);
+  console.error(
+    "Response:",
+    JSON.stringify(err.response?.data, null, 2)
+  );
+  console.error("Message:", err.message);
+  throw err;
+}
 }
 
 module.exports = { parseMealFromImage };
