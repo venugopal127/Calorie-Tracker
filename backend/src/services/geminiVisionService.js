@@ -45,6 +45,9 @@ Return JSON ONLY in this format:
   };
 
   try {
+    console.log("MimeType:", mimeType);
+console.log("Image Base64 Length:", imageBase64.length);
+console.log("API Key Exists:", !!process.env.GEMINI_API_KEY);
     const response = await axios.post(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
       body,
